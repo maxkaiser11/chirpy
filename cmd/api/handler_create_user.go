@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
+	"log"
 	"net/http"
 	"uuid"
 
@@ -22,13 +22,15 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 	err := decoder.Decode(&user)
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
-		fmt.Printf("Error decoding json %w", err)
+		log.Printf("Error decoding json: %v", err)
 		return
 	}
 
 	passwordHash, err := auth.HashPassword(user.Password)
 	if err != nil {
-		fmt.Printf("hashing passowrd: %w", err)
+		log.Printf("hashing password: %v", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
 	}
 
 	usr, err := cfg.db.CreateUser(r.Context(), database.CreateUserParams{
@@ -36,7 +38,7 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 		HashedPassword: passwordHash,
 	})
 	if err != nil {
-		fmt.Printf("Error creating user: %w", err)
+		log.Printf("Error creating user: %v", err)
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
@@ -57,7 +59,7 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 
 	marshalledResp, err := json.Marshal(userResp)
 	if err != nil {
-		fmt.Errorf("Failed to marshal userdata: %w", err)
+		log.Printf("Failed to marshal userdata: %v", err)
 	}
 	w.WriteHeader(http.StatusCreated)
 	w.Write(marshalledResp)

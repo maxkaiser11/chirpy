@@ -2,7 +2,7 @@ package main
 
 import (
 	"database/sql"
-	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"sync/atomic"
@@ -16,17 +16,19 @@ type apiConfig struct {
 	fileserverHits atomic.Int32
 	db             *database.Queries
 	platform       string
+	jwt_secret     string
 }
 
 func main() {
 	godotenv.Load()
 
 	dbUrl := os.Getenv("DB_URL")
+	jwt_secret := os.Getenv("JWT_SECRET")
 	platform := os.Getenv("PLATFORM")
 
 	db, err := sql.Open("postgres", dbUrl)
 	if err != nil {
-		fmt.Errorf("Error opening postgres database: %v", err)
+		log.Fatalf("Error opening postgres database: %v", err)
 	}
 
 	dbQueries := database.New(db)
@@ -34,17 +36,15 @@ func main() {
 	apiCfg := &apiConfig{
 		db:       dbQueries,
 		platform: platform,
+		jwt_secret: jwt_secret,
 	}
 
 	mux := apiCfg.routes()
-
 
 	srv := &http.Server{
 		Addr:    ":8080",
 		Handler: mux,
 	}
 
-	srv.ListenAndServe()
+	log.Fatal(srv.ListenAndServe())
 }
-
-

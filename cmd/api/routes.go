@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"sync/atomic"
 )
@@ -9,7 +10,7 @@ import (
 func (cfg *apiConfig) routes() http.Handler {
 	mux := http.NewServeMux()
 
-	mux.Handle("/app/public/", cfg.middlewareMetricsInc(http.StripPrefix("/app/public", http.FileServer(http.Dir(".")))))
+	mux.Handle("/app/", cfg.middlewareMetricsInc(http.StripPrefix("/app", http.FileServer(http.Dir("public")))))
 	mux.HandleFunc("GET /admin/metrics", cfg.displayCount)
 	mux.HandleFunc("POST /admin/reset", cfg.reset)
 	mux.HandleFunc("GET /api/healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -46,7 +47,7 @@ func (cfg *apiConfig) reset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := cfg.db.DeleteAllUsers(r.Context()); err != nil {
-		fmt.Errorf("Failed to delete users: %w", err)
+		log.Printf("Failed to delete users: %v", err)
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
