@@ -18,9 +18,10 @@ func (cfg *apiConfig) routes() http.Handler {
 		w.Write([]byte("OK"))
 	})
 
-	mux.HandleFunc("POST /api/chirps", cfg.handlerChirps)
 	mux.HandleFunc("POST /api/users", cfg.handlerCreateUser)
+	mux.HandleFunc("POST /api/chirps", cfg.handlerChirps)
 	mux.HandleFunc("GET /api/chirps", cfg.handlerGetChirps)
+	mux.HandleFunc("GET /api/chirps/{id}", cfg.handlerGetChirpyByID)
 
 	return mux
 }

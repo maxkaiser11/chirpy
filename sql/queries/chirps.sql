@@ -15,4 +15,8 @@ DELETE FROM chirps;
 
 
 -- name: GetAllChirps :many
-SELECT * FROM chirps;
+SELECT * FROM chirps ORDER BY created_at ASC;
+
+
+-- name: GetChirpyByID :one
+SELECT * FROM chirps WHERE id = $1;

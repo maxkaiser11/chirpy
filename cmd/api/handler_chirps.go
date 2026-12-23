@@ -19,9 +19,20 @@ type Chirp struct {
 }
 
 func (cfg *apiConfig) handlerGetChirps(w http.ResponseWriter, r *http.Request) {
-	chirps, err := cfg.db.GetAllChirps(r.Context())
+	dbChirps, err := cfg.db.GetAllChirps(r.Context())
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Failed to get chirps", err)
+	}
+
+	chirps := make([]Chirp, 0, len(dbChirps))
+for _, c := range dbChirps {
+		chirps = append(chirps, Chirp{
+			ID: c.ID,
+			CreatedAt: c.CreatedAt,
+			UpdatedAt: c.UpdatedAt,
+			Body: c.Body,
+			UserID: c.UserID,
+		})
 	}
 
 	respondWithJSON(w, http.StatusOK, chirps)
@@ -72,6 +83,27 @@ func (cfg *apiConfig) handlerChirps(w http.ResponseWriter, r *http.Request) {
 		UpdatedAt: chirp.UpdatedAt,
 		Body: chirp.Body,
 		UserID: chirp.UserID,
+	})
+
+}
+
+func (cfg *apiConfig) handlerGetChirpyByID(w http.ResponseWriter, r *http.Request) {
+	chirpID := r.PathValue("id")
+	chirpIDasUUID, err := uuid.Parse(chirpID)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Failed to parse ID into UUID", err)
+		return
+	}
+dbChirp, err := cfg.db.GetChirpyByID(r.Context(), chirpIDasUUID)
+	if err != nil {
+		respondWithError(w, http.StatusNotFound, "Failed to fetch chirp", err)
+	}
+	respondWithJSON(w, http.StatusOK, Chirp{
+		ID: dbChirp.ID,
+		CreatedAt: dbChirp.CreatedAt,
+		UpdatedAt: dbChirp.UpdatedAt,
+		Body: dbChirp.Body,
+		UserID: dbChirp.UserID,
 	})
 
 }
