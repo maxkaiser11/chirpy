@@ -12,3 +12,7 @@ VALUES (
 
 -- name: DeleteAllChirps :exec
 DELETE FROM chirps;
+
+
+-- name: GetAllChirps :many
+SELECT * FROM chirps;
