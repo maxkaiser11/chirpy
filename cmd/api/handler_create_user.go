@@ -5,11 +5,15 @@ import (
 	"fmt"
 	"net/http"
 	"uuid"
+
+	"github.com/maxkaiser11/chirpy/internal/auth"
+	"github.com/maxkaiser11/chirpy/internal/database"
 )
 
 func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
 	type User struct {
-		Email string `json:"email"`
+		Email    string `json:"email"`
+		Password string `json:"password"`
 	}
 
 	user := User{}
@@ -18,13 +22,21 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 	err := decoder.Decode(&user)
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
-		fmt.Errorf("Error decoding json %w", err)
+		fmt.Printf("Error decoding json %w", err)
 		return
 	}
 
-	usr, err := cfg.db.CreateUser(r.Context(), user.Email)
+	passwordHash, err := auth.HashPassword(user.Password)
 	if err != nil {
-		fmt.Errorf("Error creating user: %w", err)
+		fmt.Printf("hashing passowrd: %w", err)
+	}
+
+	usr, err := cfg.db.CreateUser(r.Context(), database.CreateUserParams{
+		Email: user.Email,
+		HashedPassword: passwordHash,
+	})
+	if err != nil {
+		fmt.Printf("Error creating user: %w", err)
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}

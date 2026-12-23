@@ -20,8 +20,9 @@ type Chirp struct {
 }
 
 type User struct {
-	ID        uuid.UUID
-	CreatedAt sql.NullTime
-	UpdatedAt time.Time
-	Email     string
+	ID             uuid.UUID
+	CreatedAt      sql.NullTime
+	UpdatedAt      time.Time
+	Email          string
+	HashedPassword string
 }

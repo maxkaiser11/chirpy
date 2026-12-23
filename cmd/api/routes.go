@@ -9,7 +9,7 @@ import (
 func (cfg *apiConfig) routes() http.Handler {
 	mux := http.NewServeMux()
 
-	mux.Handle("/app/", cfg.middlewareMetricsInc(http.StripPrefix("/app", http.FileServer(http.Dir(".")))))
+	mux.Handle("/app/public/", cfg.middlewareMetricsInc(http.StripPrefix("/app/public", http.FileServer(http.Dir(".")))))
 	mux.HandleFunc("GET /admin/metrics", cfg.displayCount)
 	mux.HandleFunc("POST /admin/reset", cfg.reset)
 	mux.HandleFunc("GET /api/healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -22,6 +22,7 @@ func (cfg *apiConfig) routes() http.Handler {
 	mux.HandleFunc("POST /api/chirps", cfg.handlerChirps)
 	mux.HandleFunc("GET /api/chirps", cfg.handlerGetChirps)
 	mux.HandleFunc("GET /api/chirps/{id}", cfg.handlerGetChirpyByID)
+	mux.HandleFunc("POST /api/login", cfg.handlerLogin)
 
 	return mux
 }
