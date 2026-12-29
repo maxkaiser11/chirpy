@@ -58,13 +58,13 @@ func (cfg *apiConfig) handlerChirps(w http.ResponseWriter, r *http.Request) {
 
 	token, err := auth.GetBearerToken(r.Header)
 	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, "Failed to get token", err)
+		respondWithError(w, http.StatusUnauthorized, "Failed to get token", err)
 		return
 	}
 
 	loggedinUserID , err :=auth.ValidateJWT(token, cfg.jwt_secret)
 	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, "Failed to validate token", err)
+		respondWithError(w, http.StatusUnauthorized, "Failed to validate token", err)
 		return
 	}
 
