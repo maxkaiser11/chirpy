@@ -15,6 +15,11 @@ func (cfg *apiConfig) handlerUpdateUser(w http.ResponseWriter, r *http.Request) 
 		respondWithError(w, http.StatusUnauthorized, "StatusUnauthorized", err)
 		return
 	}
+	userID, err := auth.ValidateJWT(token, cfg.jwt_secret)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "failed to authenticate user", err)
+		return
+	}
 
 	type UserReq struct {
 		Email    string `json:"email"`
@@ -29,9 +34,8 @@ func (cfg *apiConfig) handlerUpdateUser(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	userID, err := auth.ValidateJWT(token, cfg.jwt_secret)
-	if err != nil {
-		respondWithError(w, http.StatusUnauthorized, "failed to authenticate user", err)
+	if user.Email == "" || user.Password == "" {
+		respondWithError(w, http.StatusBadRequest, "email and password are required", nil)
 		return
 	}
 
@@ -52,12 +56,12 @@ func (cfg *apiConfig) handlerUpdateUser(w http.ResponseWriter, r *http.Request) 
 	}
 
 	type UserResp struct {
-		ID uuid.UUID `json:"id"`
-		Email string `json:"email"`
+		ID    uuid.UUID `json:"id"`
+		Email string    `json:"email"`
 	}
 
 	respondWithJSON(w, http.StatusOK, UserResp{
-		ID: updatedUser.ID,
+		ID:    updatedUser.ID,
 		Email: updatedUser.Email,
 	})
 }
