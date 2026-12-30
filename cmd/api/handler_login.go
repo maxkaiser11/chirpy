@@ -52,7 +52,6 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 
 	now := time.Now().UTC()
 
-
 	if !match {
 		log.Print("login failed: incorrect password")
 		w.WriteHeader(http.StatusUnauthorized)

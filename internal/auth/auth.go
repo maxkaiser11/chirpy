@@ -67,7 +67,7 @@ func ValidateJWT(tokenString, tokenSecret string) (uuid.UUID, error) {
 func GetBearerToken(headers http.Header) (string, error) {
 	authHeader := headers.Get("Authorization")
 	if authHeader == "" {
-		return "", errors.New("No Authorization header found") 
+		return "", errors.New("No Authorization header found")
 	}
 
 	token := strings.TrimPrefix(authHeader, "Bearer")

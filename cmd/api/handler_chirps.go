@@ -26,13 +26,13 @@ func (cfg *apiConfig) handlerGetChirps(w http.ResponseWriter, r *http.Request) {
 	}
 
 	chirps := make([]Chirp, 0, len(dbChirps))
-for _, c := range dbChirps {
+	for _, c := range dbChirps {
 		chirps = append(chirps, Chirp{
-			ID: c.ID,
+			ID:        c.ID,
 			CreatedAt: c.CreatedAt,
 			UpdatedAt: c.UpdatedAt,
-			Body: c.Body,
-			UserID: c.UserID,
+			Body:      c.Body,
+			UserID:    c.UserID,
 		})
 	}
 
@@ -62,7 +62,7 @@ func (cfg *apiConfig) handlerChirps(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	loggedinUserID , err :=auth.ValidateJWT(token, cfg.jwt_secret)
+	loggedinUserID, err := auth.ValidateJWT(token, cfg.jwt_secret)
 	if err != nil {
 		respondWithError(w, http.StatusUnauthorized, "Failed to validate token", err)
 		return
@@ -82,7 +82,7 @@ func (cfg *apiConfig) handlerChirps(w http.ResponseWriter, r *http.Request) {
 	}
 
 	chirp, err := cfg.db.CreateChirp(r.Context(), database.CreateChirpParams{
-		Body: cleaned,
+		Body:   cleaned,
 		UserID: loggedinUserID,
 	})
 	if err != nil {
@@ -91,11 +91,11 @@ func (cfg *apiConfig) handlerChirps(w http.ResponseWriter, r *http.Request) {
 	}
 
 	respondWithJSON(w, http.StatusCreated, Chirp{
-		ID: chirp.ID,
+		ID:        chirp.ID,
 		CreatedAt: chirp.CreatedAt,
 		UpdatedAt: chirp.UpdatedAt,
-		Body: chirp.Body,
-		UserID: chirp.UserID,
+		Body:      chirp.Body,
+		UserID:    chirp.UserID,
 	})
 
 }
@@ -107,16 +107,16 @@ func (cfg *apiConfig) handlerGetChirpyByID(w http.ResponseWriter, r *http.Reques
 		respondWithError(w, http.StatusInternalServerError, "Failed to parse ID into UUID", err)
 		return
 	}
-dbChirp, err := cfg.db.GetChirpyByID(r.Context(), chirpIDasUUID)
+	dbChirp, err := cfg.db.GetChirpyByID(r.Context(), chirpIDasUUID)
 	if err != nil {
 		respondWithError(w, http.StatusNotFound, "Failed to fetch chirp", err)
 	}
 	respondWithJSON(w, http.StatusOK, Chirp{
-		ID: dbChirp.ID,
+		ID:        dbChirp.ID,
 		CreatedAt: dbChirp.CreatedAt,
 		UpdatedAt: dbChirp.UpdatedAt,
-		Body: dbChirp.Body,
-		UserID: dbChirp.UserID,
+		Body:      dbChirp.Body,
+		UserID:    dbChirp.UserID,
 	})
 
 }

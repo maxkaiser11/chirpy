@@ -34,8 +34,8 @@ func main() {
 	dbQueries := database.New(db)
 
 	apiCfg := &apiConfig{
-		db:       dbQueries,
-		platform: platform,
+		db:         dbQueries,
+		platform:   platform,
 		jwt_secret: jwt_secret,
 	}
 

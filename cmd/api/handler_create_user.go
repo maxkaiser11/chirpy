@@ -34,7 +34,7 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 	}
 
 	usr, err := cfg.db.CreateUser(r.Context(), database.CreateUserParams{
-		Email: user.Email,
+		Email:          user.Email,
 		HashedPassword: passwordHash,
 	})
 	if err != nil {
