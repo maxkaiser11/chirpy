@@ -25,6 +25,9 @@ func (cfg *apiConfig) routes() http.Handler {
 	mux.HandleFunc("GET /api/chirps/{id}", cfg.handlerGetChirpyByID)
 	mux.HandleFunc("POST /api/login", cfg.handlerLogin)
 
+	mux.HandleFunc("POST /api/refresh", cfg.handlerRefresh)
+	mux.HandleFunc("POST /api/revoke", cfg.handlerRevokeRefresh)
+
 	return mux
 }
 

@@ -52,6 +52,12 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 
 	now := time.Now().UTC()
 
+
+	if !match {
+		log.Print("login failed: incorrect password")
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 	r_token, err := cfg.db.CreateRefreshToken(r.Context(), database.CreateRefreshTokenParams{
 		Token:     refresh_token,
 		ExpiresAt: now.AddDate(0, 0, 60),
@@ -60,12 +66,6 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 	})
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Failed to create refresh token", err)
-		return
-	}
-
-	if !match {
-		log.Print("login failed: incorrect password")
-		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
 
