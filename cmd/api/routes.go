@@ -28,6 +28,8 @@ func (cfg *apiConfig) routes() http.Handler {
 	mux.HandleFunc("POST /api/refresh", cfg.handlerRefresh)
 	mux.HandleFunc("POST /api/revoke", cfg.handlerRevokeRefresh)
 
+	mux.HandleFunc("PUT /api/users", cfg.handlerUpdateUser)
+
 	return mux
 }
 
