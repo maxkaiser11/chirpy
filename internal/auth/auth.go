@@ -82,3 +82,28 @@ func MakeRefreshToken() string {
 	token := hex.EncodeToString(key)
 	return token
 }
+
+func GetApiKey(headers http.Header) (string, error) {
+	authHeader := headers.Get("Authorization")
+	if authHeader == "" {
+		return "", errors.New("No Authorization header found")
+	}
+
+	polkaKey := strings.TrimPrefix(authHeader, "ApiKey")
+	polkaKey = strings.Trim(polkaKey, " ")
+
+	return polkaKey, nil
+}
+
+
+
+
+
+
+
+
+
+
+
+
+

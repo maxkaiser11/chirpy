@@ -44,17 +44,19 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 	}
 
 	type UserResp struct {
-		ID        uuid.UUID `json:"id"`
-		CreatedAT string    `json:"created_at"`
-		UpdatedAt string    `json:"updated_at"`
-		Email     string    `json:"email"`
+		ID          uuid.UUID `json:"id"`
+		CreatedAT   string    `json:"created_at"`
+		UpdatedAt   string    `json:"updated_at"`
+		Email       string    `json:"email"`
+		IsChirpyRed bool      `json:"is_chirpy_red"`
 	}
 
 	userResp := UserResp{
-		ID:        uuid.UUID(usr.ID),
-		CreatedAT: usr.CreatedAt.Time.GoString(),
-		UpdatedAt: usr.UpdatedAt.GoString(),
-		Email:     usr.Email,
+		ID:          uuid.UUID(usr.ID),
+		CreatedAT:   usr.CreatedAt.Time.GoString(),
+		UpdatedAt:   usr.UpdatedAt.GoString(),
+		Email:       usr.Email,
+		IsChirpyRed: usr.IsChirpyRed,
 	}
 
 	marshalledResp, err := json.Marshal(userResp)

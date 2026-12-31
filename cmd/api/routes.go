@@ -29,6 +29,9 @@ func (cfg *apiConfig) routes() http.Handler {
 	mux.HandleFunc("POST /api/revoke", cfg.handlerRevokeRefresh)
 
 	mux.HandleFunc("PUT /api/users", cfg.handlerUpdateUser)
+	mux.HandleFunc("DELETE /api/chirps/{chirpID}", cfg.handlerDeleteChirp)
+
+	mux.HandleFunc("POST /api/polka/webhooks", cfg.handlerChirpyRedWebook)
 
 	return mux
 }

@@ -56,12 +56,14 @@ func (cfg *apiConfig) handlerUpdateUser(w http.ResponseWriter, r *http.Request) 
 	}
 
 	type UserResp struct {
-		ID    uuid.UUID `json:"id"`
-		Email string    `json:"email"`
+		ID          uuid.UUID `json:"id"`
+		Email       string    `json:"email"`
+		IsChirpyRed bool      `json:"is_chirpy_red"`
 	}
 
 	respondWithJSON(w, http.StatusOK, UserResp{
-		ID:    updatedUser.ID,
-		Email: updatedUser.Email,
+		ID:          updatedUser.ID,
+		Email:       updatedUser.Email,
+		IsChirpyRed: updatedUser.IsChirpyRed,
 	})
 }

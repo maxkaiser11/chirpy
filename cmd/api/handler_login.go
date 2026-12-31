@@ -75,6 +75,7 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		Email         string    `json:"email"`
 		Token         string    `json:"token"`
 		Refresh_token string    `json:"refresh_token"`
+		IsChirpyRed   bool      `json:"is_chirpy_red"`
 	}
 	userResp := UserResp{
 		ID:            uuid.UUID(loggedUser.ID),
@@ -83,6 +84,7 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		Email:         loggedUser.Email,
 		Token:         token,
 		Refresh_token: r_token.Token,
+		IsChirpyRed:   loggedUser.IsChirpyRed,
 	}
 
 	marshalledResp, err := json.Marshal(userResp)
