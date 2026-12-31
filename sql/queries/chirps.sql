@@ -23,3 +23,6 @@ SELECT * FROM chirps ORDER BY created_at ASC;
 
 -- name: GetChirpyByID :one
 SELECT * FROM chirps WHERE id = $1;
+
+-- name: GetChirpsbyAuthor :many
+SELECT * FROM chirps WHERE  e

@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+	"sort"
 	"strings"
 	"time"
 
@@ -20,13 +21,32 @@ type Chirp struct {
 }
 
 func (cfg *apiConfig) handlerGetChirps(w http.ResponseWriter, r *http.Request) {
+	authorID := uuid.Nil
+	// Check if a query paramenet exists if it does only show chirps from that author_id (aka user_id)
+	if s := r.URL.Query().Get("author_id"); s != "" {
+		id, err := uuid.Parse(s)
+		if err != nil {
+			respondWithError(w, http.StatusBadRequest, "Invalid author_id", err)
+			return
+		}
+		authorID = id
+	}
 	dbChirps, err := cfg.db.GetAllChirps(r.Context())
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Failed to get chirps", err)
+		return
+	}
+	if r.URL.Query().Get("sort") == "desc" {
+		sort.Slice(dbChirps, func(i, j int) bool {
+			return dbChirps[i].CreatedAt.After(dbChirps[j].CreatedAt)
+		})
 	}
 
 	chirps := make([]Chirp, 0, len(dbChirps))
 	for _, c := range dbChirps {
+		if authorID != uuid.Nil && c.UserID != authorID {
+			continue
+		}
 		chirps = append(chirps, Chirp{
 			ID:        c.ID,
 			CreatedAt: c.CreatedAt,
@@ -97,7 +117,6 @@ func (cfg *apiConfig) handlerChirps(w http.ResponseWriter, r *http.Request) {
 		Body:      chirp.Body,
 		UserID:    chirp.UserID,
 	})
-
 }
 
 func (cfg *apiConfig) handlerGetChirpyByID(w http.ResponseWriter, r *http.Request) {
@@ -110,6 +129,7 @@ func (cfg *apiConfig) handlerGetChirpyByID(w http.ResponseWriter, r *http.Reques
 	dbChirp, err := cfg.db.GetChirpyByID(r.Context(), chirpIDasUUID)
 	if err != nil {
 		respondWithError(w, http.StatusNotFound, "Failed to fetch chirp", err)
+		return
 	}
 	respondWithJSON(w, http.StatusOK, Chirp{
 		ID:        dbChirp.ID,
@@ -118,7 +138,6 @@ func (cfg *apiConfig) handlerGetChirpyByID(w http.ResponseWriter, r *http.Reques
 		Body:      dbChirp.Body,
 		UserID:    dbChirp.UserID,
 	})
-
 }
 
 func getCleanedBody(body string, badWords map[string]struct{}) string {

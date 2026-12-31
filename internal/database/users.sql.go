@@ -69,15 +69,25 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 	return i, err
 }
 
-const updateChirpyRedStatus = `-- name: UpdateChirpyRedStatus :exec
+const updateChirpyRedStatus = `-- name: UpdateChirpyRedStatus :one
 UPDATE users
-SET is_chirpy_red = TRUE
+SET is_chirpy_red = TRUE, updated_at = NOW()
 WHERE id = $1
+RETURNING id, created_at, updated_at, email, hashed_password, is_chirpy_red
 `
 
-func (q *Queries) UpdateChirpyRedStatus(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.ExecContext(ctx, updateChirpyRedStatus, id)
-	return err
+func (q *Queries) UpdateChirpyRedStatus(ctx context.Context, id uuid.UUID) (User, error) {
+	row := q.db.QueryRowContext(ctx, updateChirpyRedStatus, id)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Email,
+		&i.HashedPassword,
+		&i.IsChirpyRed,
+	)
+	return i, err
 }
 
 const updateUser = `-- name: UpdateUser :one

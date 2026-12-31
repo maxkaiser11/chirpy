@@ -39,7 +39,7 @@ func (cfg *apiConfig) handlerChirpyRedWebook(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	err = cfg.db.UpdateChirpyRedStatus(r.Context(), userReq.Data.UserID)
+	_, err = cfg.db.UpdateChirpyRedStatus(r.Context(), userReq.Data.UserID)
 	if err != nil {
 		respondWithError(w, http.StatusNotFound, "failed to find user", err)
 		return
